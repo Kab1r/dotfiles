@@ -3,11 +3,14 @@ on: [push, pull_request]
 env:
   CI: "True"
 
+permissions:
+  contents: read
+
 jobs:
   ubuntu-16_04:
     runs-on: ubuntu-16.04
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
       - name: Run Script
         run: |
           DOTFILES_DEST=$HOME/.local/share/chezmoi
@@ -20,7 +23,7 @@ jobs:
   ubuntu-18_04:
     runs-on: ubuntu-18.04
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
       - name: Run Script
         run: |
           DOTFILES_DEST=$HOME/.local/share/chezmoi
@@ -33,7 +36,7 @@ jobs:
   ubuntu-20_04:
     runs-on: ubuntu-20.04
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
       - name: Run Script
         run: |
           DOTFILES_DEST=$HOME/.local/share/chezmoi

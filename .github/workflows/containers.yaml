@@ -1,53 +1,27 @@
 on: [push, pull_request]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
-  alpine:
+  container:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [alpine, archlinux, debian, fedora, ubuntu]
     steps:
-      - uses: actions/checkout@v2
-      - name: alpine
-        uses: craftech-io/package-action@v3.1.0
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+        if: github.event_name != 'pull_request'
         with:
-          tags: alpine
-          dockerfile: .github/containerfiles/alpine.Containerfile
-          access_token: ${{ secrets.GITHUB_TOKEN }}
-  archlinux:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: archlinux
-        uses: craftech-io/package-action@v3.1.0
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
-          tags: archlinux
-          dockerfile: .github/containerfiles/archlinux.Containerfile
-          access_token: ${{ secrets.GITHUB_TOKEN }}
-  debian:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: debian
-        uses: craftech-io/package-action@v3.1.0
-        with:
-          tags: debian
-          dockerfile: .github/containerfiles/debian.Containerfile
-          access_token: ${{ secrets.GITHUB_TOKEN }}
-  fedora:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: fedora
-        uses: craftech-io/package-action@v3.1.0
-        with:
-          tags: fedora
-          dockerfile: .github/containerfiles/fedora.Containerfile
-          access_token: ${{ secrets.GITHUB_TOKEN }}
-  ubuntu:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: ubuntu
-        uses: craftech-io/package-action@v3.1.0
-        with:
-          tags: ubuntu
-          dockerfile: .github/containerfiles/ubuntu.Containerfile
-          access_token: ${{ secrets.GITHUB_TOKEN }}
+          context: .
+          file: .github/containerfiles/${{ matrix.distro }}.Containerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ghcr.io/kab1r/dotfiles:${{ matrix.distro }}
